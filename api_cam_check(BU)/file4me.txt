@@ -1,0 +1,70 @@
+# Install dependencies
+pip install fastapi uvicorn opencv-python numpy
+
+# 1. Create reference (first time only)
+python camera_reference.py
+
+# 2. Check camera position
+python camera_check.py
+
+# 3. Start API server
+uvicorn api:app --reload
+# or
+python api.py
+
+
+
+---------------------------------------------------------------------
+cmd
+
+REM 1. Check API Health
+echo ========== HEALTH CHECK ==========
+curl http://localhost:8000/health
+echo.
+
+REM 2. View Configuration
+echo ========== CONFIGURATION ==========
+curl http://localhost:8000/config
+echo.
+
+REM 3. Check if Reference Exists
+echo ========== REFERENCE STATUS ==========
+curl http://localhost:8000/reference/exists
+echo.
+
+REM 4. Check Camera Position (Main)
+echo ========== CAMERA CHECK ==========
+curl -X POST http://localhost:8000/check
+echo.
+
+REM 5. Download and Open Image
+echo ========== DOWNLOADING IMAGE ==========
+curl http://localhost:8000/check/image -o result.jpg
+echo Image saved as result.jpg
+start result.jpg
+  ----------------------------------------------------------------------------
+
+
+powrshell
+# 1. Check API Health
+Write-Host "`n========== HEALTH CHECK ==========" -ForegroundColor Cyan
+Invoke-RestMethod http://localhost:8000/health | ConvertTo-Json
+
+# 2. View Configuration
+Write-Host "`n========== CONFIGURATION ==========" -ForegroundColor Cyan
+Invoke-RestMethod http://localhost:8000/config | ConvertTo-Json
+
+# 3. Check if Reference Exists
+Write-Host "`n========== REFERENCE STATUS ==========" -ForegroundColor Cyan
+Invoke-RestMethod http://localhost:8000/reference/exists | ConvertTo-Json
+
+# 4. Check Camera Position (Main)
+Write-Host "`n========== CAMERA CHECK ==========" -ForegroundColor Cyan
+$result = Invoke-RestMethod http://localhost:8000/check -Method POST
+$result | ConvertTo-Json
+
+# 5. Download and Open Image
+Write-Host "`n========== DOWNLOADING IMAGE ==========" -ForegroundColor Yellow
+Invoke-WebRequest http://localhost:8000/check/image -OutFile result.jpg
+Write-Host "Image saved as result.jpg" -ForegroundColor Green
+Start-Process result.jpg
